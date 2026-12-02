@@ -4,7 +4,7 @@
 
 | Document control | |
 |---|---|
-| Version | 1.3 (November 2026) |
+| Version | 1.4 (December 2026) |
 | Status | Released for internal and external sharing |
 | Audience | Product managers, sustainability leads, finance/strategy, executive sponsors; general business readers |
 | Scope | Any manufactured product; generic method with an illustrative worked example |
@@ -423,6 +423,8 @@ Deliberately separate, to be added only by explicit decision:
 
 If the CFO adds these, the strategic levers (7a/7c/7d, funded by 6b upside) become clearly value-accretive. The base curve still shows them honestly as positive-cost. **Never blend the overlay into the base curve.**
 
+**Implementation note (v1.4):** the web app applies this rule literally. Decision → *Optional overlay* holds named upside items (amount per cohort per lever, applies-to chips, basis). It computes a parallel adjusted €/kg and tier view, highlights Tier 1 flips, leaves the base curve / one-pager / parity fixture untouched, and exports the overlay as a separate Markdown section.
+
 ### 5.8 Worked-example decision read-out
 
 | Tier | Levers | Action |
@@ -479,6 +481,8 @@ Cost delta = (new direct cost − baseline direct cost) + (Δfixed/overhead allo
 - Utilization uplift (for 6b): 1.0× / 1.15× / 1.3×
 - CO₂e factor: 1.5 / 2.2 / 3.0 kg CO₂e per kg
 
+The web app (v1.4) presents four named scenario rows on Decision — Base, Conservative, Scale-up and Regulatory push — built from these overrides. The tornado remains the continuous ±20% companion view; neither changes the live base curve.
+
 ### 6.5 Common pitfalls
 
 1. **Mixing US definitions** across levers — always the same US.
@@ -513,6 +517,8 @@ flowchart TD
 
 **Briefing a board or CFO:** present (1) the identity and Factor table, (2) the CCC Variant B with assumptions visible, (3) the three tiers, (4) ask: approve Tier 1 business case and commission Tier 2 options study. Do not present Variant A to external audiences without the Variant B companion.
 
+**Implementation note (v1.4):** Decision exports a *Decision memo* wrapping that whole evidence chain with an explicit ask, sponsor / owner, sign-off block, review date and action list. The package builder's "Turn package into actions" creates one tracked action per selected lever; the `/actions` page holds owner, due date, status and an annual-review banner.
+
 ---
 
 ## 8. Limitations and open points
@@ -520,6 +526,8 @@ flowchart TD
 ### 8.1 Double counting and non-additivity
 
 Levers interact (durability reduces returns; return rate drives 1b; leasing reshapes 8a). Quantifying each lever in isolation overstates the total. The Σ row in §5.6 is an **upper bound**. For a portfolio decision, build mutually exclusive program packages (e.g., "Leasing program" = 6b + 7b + 7d + 1b) and quantify at package level.
+
+**Implementation note (v1.4):** the Decision page now holds named packages with documented conflict rules (3a folded into 1c/5a; 6b + 5b overlay; 1a/1b yield attribution) and two explicit interaction adjustments — durability reduces closed-loop returns (1b), leasing raises utilization (8a). Adjustments are listed with their kg delta and reason, re-derived for cost and CO₂e, and exported in the Markdown report. No interaction is applied silently.
 
 ### 8.2 What the base curve cannot see
 
@@ -541,6 +549,8 @@ Levers interact (durability reduces returns; return rate drives 1b; leasing resh
 - Cross-category comparisons without cohort normalization (use Variant B);
 - Static curves in volatile markets (re-run annually or on ±20% price moves);
 - Using the curve to *defend* a pre-chosen answer (the screen must be honest, or don't run it).
+
+**Implementation note (v1.4):** the web app carries a `reviewDue` date in the decision record, shows it in the summary strip and raises a banner on `/actions` once it has passed. It is a prompt to re-run, not a guarantee that the curve is current.
 
 ### 8.5 Open points for future versions
 
@@ -590,6 +600,7 @@ flowchart LR
 - *P0 stakeholder clarity:* Profile split into Essentials/Advanced, single display currency (EUR/USD set once), persistent summary strip, glossary tooltips, and a board-ready executive one-pager on Decision (auto-narrative + print/PDF).
 - *P1 functional:* Quantify split into Impact vs Effort views, input validation, share-link / JSON import-export with URL-hash state, confidence encoding on the curve (Low = faded hatched bar), and a package builder for mutually-exclusive bundles (addresses the upper-bound caveat in §7–8).
 - *P2 insight & breadth:* sensitivity tornado (±20% on all 16 model parameters), material-flow and € waterfall on the Curve, and a second illustrative preset — ergonomic office chair (`web/lib/fixtures/chair.json`, 11.4 kg, 10-yr US) — so the same taxonomy can be swapped without re-entering a BOM.
+- *P3 decision aids (v1.4):* opt-in revenue overlay with adjusted €/kg and tier-flip preview (§5.7), four named scenario rows from §6.4, mutually exclusive packages (§8.1), a decision memo and action tracker (§7 / §8.4), plus trust fixes — data-generated curve narrative, input provenance, data-readiness chip, and a ranked data-gaps panel.
 
 **Acceptance criteria across phases:** same identity holds; same lever codes; same sorting; same sign convention; same exclusions; drill worked example reproduces in all three artifacts.
 
@@ -599,6 +610,7 @@ flowchart LR
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4 | Dec 2026 | Web app P3: opt-in revenue overlay (parallel adjusted view, never blended into base), four named §6.4 scenarios, data-generated curve narrative, input provenance / readiness / data gaps |
 | 1.3 | Nov 2026 | Web app P0–P2 delivered: single currency, summary strip + glossary + executive one-pager, Quantify split + validation + share links, confidence on curve + package builder, sensitivity tornado + material flow + € waterfall, second chair preset. Variant B is the web-app default; Variant A remains a documentation-only comparison |
 | 1.2 | Nov 2026 | Variant B rendering aligned with the canonical convention: bar width ∝ kg avoided on a cumulative-kg x-axis (web app). Cumulative line is now an overlay option; spreadsheet keeps equal widths (native charts cannot vary bar width per category) |
 | 1.1 | Nov 2026 | Factor 3 corrected: P / US = product mass per service-year (1.4 kg / 8 yr = 0.175), making the telescoping identity exact (VM/US ≡ (VM/TM)×(TM/P)×(P/US) = 0.170 kg per drill-year) |

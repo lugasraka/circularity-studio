@@ -1,12 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Download, FileSpreadsheet, Printer, AlertTriangle, Briefcase, Package } from "lucide-react";
+import { Download, FileSpreadsheet, FileText, ListChecks, Printer, AlertTriangle, Briefcase } from "lucide-react";
 import { useStudio } from "@/lib/AppContext";
-import { buildMarkdownReport, buildExecutiveSummary, downloadText, downloadBackFilledExcel } from "@/lib/exporters";
+import { buildMarkdownReport, buildExecutiveSummary, buildDecisionMemo, buildActionsCsv, downloadText, downloadBackFilledExcel } from "@/lib/exporters";
 import type { Tier } from "@/lib/types";
 import { GlossaryTip } from "@/components/Glossary";
 import { validateInputs } from "@/lib/validation";
+import { isSolid } from "@/lib/readiness";
+import { DataGaps } from "@/components/DataGaps";
+import { OverlayPanel } from "@/components/OverlayPanel";
+import { ScenarioTable } from "@/components/ScenarioTable";
+import { PackageBuilder } from "@/components/PackageBuilder";
+import { PrintChart } from "@/components/PrintChart";
 
 const TIER_META: Record<Exclude<Tier, null>, { label: string; sub: string; accent: string; chip: string }> = {
   T1: { label: "Tier 1 — No-regret", sub: "Cost < 0 — these pay for themselves. Sign the business case; fund the rest from them.", accent: "border-l-save", chip: "chip-save" },
@@ -25,13 +30,6 @@ export default function DecisionPage() {
   const fx = state.inputs.fxUsdEur || 1;
   const toDisplay = (eur: number) => currency === "EUR" ? eur : eur / fx;
   const errs = validateInputs(state.inputs);
-  const [pkg, setPkg] = useState<Set<string>>(new Set(included.filter(l=>l.tier==="T1").map(l=>l.code)));
-
-  const toggle = (code: string) => setPkg(s => { const n=new Set(s); n.has(code)?n.delete(code):n.add(code); return n; });
-  const pkgLevers = useMemo(()=> included.filter(l=>pkg.has(l.code)), [included, pkg]);
-  const pkgKg = pkgLevers.reduce((a,l)=>a+l.kg,0);
-  const pkgCost = pkgLevers.reduce((a,l)=>a+l.costEurPer1000,0);
-  const pkgCo2 = pkgLevers.reduce((a,l)=>a+l.co2eKg,0);
 
   const exportMarkdown = () => downloadText(`${safeName}-circularity-report.md`, buildMarkdownReport(state));
 
@@ -47,6 +45,8 @@ export default function DecisionPage() {
         </div>
         <div className="no-print flex flex-wrap gap-2">
           <button className="btn btn-ghost" onClick={exportMarkdown}><Download size={15} /> Markdown</button>
+          <button className="btn btn-ghost" onClick={() => downloadText(`${safeName}-decision-memo.md`, buildDecisionMemo(state))}><FileText size={15} /> Decision memo</button>
+          <button className="btn btn-ghost" onClick={() => downloadText(`${safeName}-actions.csv`, buildActionsCsv(state), "text/csv")}><ListChecks size={15} /> Actions CSV</button>
           <button className="btn btn-ghost" onClick={() => downloadBackFilledExcel(state)}><FileSpreadsheet size={15} /> Excel template</button>
           <button className="btn btn-ink" onClick={() => window.print()}><Printer size={15} /> Print / PDF</button>
         </div>
@@ -80,10 +80,13 @@ export default function DecisionPage() {
           <span>·</span>
           <span>US: {state.inputs.usStatement}</span>
         </div>
+        <PrintChart />
         <p className="mt-3 border-t border-mist pt-3 text-[11px] text-steel4">
           Illustrative values — replace with measured BOM &amp; costs before investing. Σ excludes revenue upside. Full method: docs/circularity-decision-framework.md §5.
         </p>
       </section>
+
+      <OverlayPanel />
 
       {/* ---------- totals strip ---------- */}
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 no-print">
@@ -100,6 +103,8 @@ export default function DecisionPage() {
         ))}
       </div>
 
+      <ScenarioTable />
+
       {errs.length>0 && (
         <div className="mt-4 rounded-xl border border-cost/30 bg-costbg p-3 text-[12px] text-cost font-semibold">
           {errs.length} input issue{errs.length>1?"s":""} — fix to publish: {errs[0].message}
@@ -107,24 +112,7 @@ export default function DecisionPage() {
       )}
 
       {/* ---------- package builder ---------- */}
-      <section className="card mt-6 p-5 no-print">
-        <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-steel3"><Package size={14} /> Package builder — avoid double-counting</p>
-        <p className="mt-2 text-[12.5px] text-steel2">Pick a mutually-exclusive bundle. Σ on the curve is an upper bound; this is your investable slice.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {included.map(l=>(
-            <button key={l.code} onClick={()=>toggle(l.code)} aria-pressed={pkg.has(l.code)}
-              className={`rounded-full px-3 py-1.5 text-[11px] font-semibold border ${pkg.has(l.code)?"bg-ink text-paper border-ink":"border-mist bg-white text-steel2"}`}>
-              {l.code} {l.name} · {l.kg.toFixed(0)} kg
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 grid grid-cols-3 gap-3">
-          <div className="rounded-xl bg-paper p-3 text-center"><p className="kpi font-display text-xl font-semibold">{pkgKg.toFixed(0)} kg</p><p className="text-[11px] text-steel4">kg avoided</p></div>
-          <div className="rounded-xl bg-paper p-3 text-center"><p className={`kpi font-display text-xl font-semibold ${pkgCost<0?"text-save":"text-cost"}`}>{pkgCost<0?"−":""}{sym}{Math.abs(toDisplay(pkgCost)).toLocaleString()}</p><p className="text-[11px] text-steel4">Δcost / cohort-yr</p></div>
-          <div className="rounded-xl bg-paper p-3 text-center"><p className="kpi font-display text-xl font-semibold">{pkgCo2.toFixed(0)} kg</p><p className="text-[11px] text-steel4">CO₂e</p></div>
-        </div>
-        <p className="mt-3 text-[11px] text-steel4">{pkgLevers.length} levers selected · overlaps still apply within the package — verify with engineering lead.</p>
-      </section>
+      <PackageBuilder />
 
       {/* ---------- tiers ---------- */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3 no-print">
@@ -142,7 +130,12 @@ export default function DecisionPage() {
               <ul className="mt-4 flex-1 space-y-2">
                 {inTier.map((l) => (
                   <li key={l.code} className="flex items-center justify-between gap-3 rounded-lg border border-mist bg-paper px-3 py-2">
-                    <span className="text-[13px]"><span className="kpi font-bold text-steel2">{l.code}</span> {l.name}</span>
+                    <span className="text-[13px]">
+                      <span className="kpi font-bold text-steel2">{l.code}</span> {l.name}
+                      {t === "T1" && !isSolid(state.provenance[`costs.${l.code}`]) && (l.confidence === "Low" || l.confidence === "—") && (
+                        <span className="chip chip-amber ml-2 text-[9px]">Verify first</span>
+                      )}
+                    </span>
                     <span className="kpi whitespace-nowrap text-[12px] text-steel2">{l.kg.toFixed(0)} kg · {l.costEurPer1000 < 0 ? "−" : ""}{sym}{Math.abs(toDisplay(l.costEurPer1000)).toLocaleString()}</span>
                   </li>
                 ))}
@@ -155,6 +148,8 @@ export default function DecisionPage() {
           );
         })}
       </div>
+
+      <DataGaps />
 
       {/* ---------- excluded + caveat ---------- */}
       <div className="mt-6 grid gap-4 lg:grid-cols-12 no-print">
@@ -169,7 +164,7 @@ export default function DecisionPage() {
         <div className="card border-l-4 border-l-amber p-5 lg:col-span-7">
           <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-amber2"><AlertTriangle size={13} /> Before you brief the board</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[12.5px] leading-snug text-steel2">
-            <li>Σ totals are an <strong>upper bound</strong>, not a plan — levers overlap. Build mutually exclusive packages (e.g. “Leasing programme” = 6b + 7b + 7d + 1b) before committing capital.</li>
+            <li>Use a package — the Σ row is an <strong>upper bound, not a plan</strong>. Programmes above quantify interactions explicitly; the framework example is “Leasing programme” = 6b + 7b + 7d + 1b.</li>
             <li>Every number above excludes revenue upside. If 6b’s subscription captures green premium, the arithmetic for 7a/7c/7d flips — model it explicitly.</li>
             <li>Δcost figures are analyst estimates pending your data — basis/confidence columns exist so a reviewer can challenge them line by line.</li>
           </ul>

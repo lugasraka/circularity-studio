@@ -4,6 +4,7 @@ import { Plus, Trash2, AlertTriangle } from "lucide-react";
 import { useStudio } from "@/lib/AppContext";
 import { validateInputs } from "@/lib/validation";
 import { GlossaryTip } from "@/components/Glossary";
+import { PROVENANCES } from "@/lib/readiness";
 
 export default function BomPage() {
   const { state, factors: f, setBomRow, addBomRow, removeBomRow } = useStudio();
@@ -30,6 +31,7 @@ export default function BomPage() {
                 <th>Material family</th>
                 <th className="w-28">Mass (kg)</th>
                 <th className="w-32">Virgin share</th>
+                <th className="w-28">Source</th>
                 <th className="w-28 text-right">Virgin (kg)</th>
                 <th className="w-28"></th>
               </tr>
@@ -52,6 +54,16 @@ export default function BomPage() {
                     <td>
                       <input aria-label={`Virgin share ${idx + 1}`} className="field kpi" type="number" step="0.05" min="0" max="1" placeholder={`default ${state.inputs.virginShare}`} value={row.virginShare === null ? "" : String(row.virginShare)} onChange={(e) => setBomRow(idx, "virginShare", e.target.value === "" ? null : parseFloat(e.target.value))} />
                     </td>
+                    <td>
+                      <select
+                        aria-label={`Source for component ${idx + 1}`}
+                        className="field !py-1 text-[11px]"
+                        value={row.provenance ?? "illustrative"}
+                        onChange={(e) => setBomRow(idx, "provenance", e.target.value)}
+                      >
+                        {PROVENANCES.map((p) => <option key={p} value={p}>{p}</option>)}
+                      </select>
+                    </td>
                     <td className="kpi text-right font-semibold">{virgin.toFixed(3)}</td>
                     <td className="text-right">
                       <button aria-label="Remove row" className="rounded-md p-1.5 text-steel4 hover:bg-costbg hover:text-cost" onClick={() => removeBomRow(idx)}>
@@ -64,7 +76,7 @@ export default function BomPage() {
             </tbody>
             <tfoot>
               <tr className="bg-paper">
-                <td colSpan={3} className="font-semibold">Totals ({bom.length} components)</td>
+                <td colSpan={4} className="font-semibold">Totals ({bom.length} components)</td>
                 <td className="kpi font-semibold">{f.mass.toFixed(2)} kg</td>
                 <td></td>
                 <td className="kpi text-right font-semibold">{f.vmProduct.toFixed(3)} kg</td>

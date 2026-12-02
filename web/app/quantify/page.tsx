@@ -4,7 +4,8 @@ import { Fragment, useState } from "react";
 import { ChevronDown, ChevronRight, Info, AlertTriangle } from "lucide-react";
 import { useStudio } from "@/lib/AppContext";
 import { PARAMS_META } from "@/lib/levers";
-import type { Confidence } from "@/lib/types";
+import type { Confidence, Provenance } from "@/lib/types";
+import { PROVENANCES } from "@/lib/readiness";
 import { validateInputs } from "@/lib/validation";
 import { Link2, Upload, Download, TrendingUp } from "lucide-react";
 import { copyShareLink, exportStateJson, importStateJson } from "@/lib/share";
@@ -14,7 +15,7 @@ import { GlossaryTip } from "@/components/Glossary";
 const CONFIDENCES: Confidence[] = ["High", "Medium", "Low", "—"];
 
 export default function QuantifyPage() {
-  const { state, levers, factors, setCost, setOverride, setBasis, setConfidence, setParam, setStateDirect } = useStudio() as ReturnType<typeof useStudio> & { setStateDirect?: (s: import("@/lib/types").StudioState) => void };
+  const { state, levers, factors, setCost, setOverride, setBasis, setConfidence, setProvenance, setParam, setStateDirect } = useStudio();
   const [openCode, setOpenCode] = useState<string | null>(null);
   const [view, setView] = useState<"impact" | "effort">("impact");
   const [shareMsg, setShareMsg] = useState<string | null>(null);
@@ -40,8 +41,7 @@ export default function QuantifyPage() {
     file.text().then((t) => {
       try {
         const s = importStateJson(t);
-        // @ts-ignore
-        setStateDirect?.(s);
+        setStateDirect(s);
         setShareMsg("Imported ✓");
       } catch { setShareMsg("Import failed — invalid JSON"); }
     });
@@ -105,7 +105,7 @@ export default function QuantifyPage() {
           </table>
         ) : (
           <table className="table-plain w-full min-w-[720px]">
-            <thead><tr><th>Code</th><th>Lever (click for basis)</th><th className="text-right">Δcost €/1,000</th><th className="text-right">€/kg</th><th className="w-28">Confidence</th><th className="text-center">Tier</th></tr></thead>
+            <thead><tr><th>Code</th><th>Lever (click for basis)</th><th className="text-right">Δcost €/1,000</th><th className="w-28">Source</th><th className="text-right">€/kg</th><th className="w-28">Confidence</th><th className="text-center">Tier</th></tr></thead>
             <tbody>
               {levers.map(l=>{
                 const expanded=openCode===l.code;
@@ -115,15 +115,25 @@ export default function QuantifyPage() {
                       <td className="kpi font-bold text-steel2">{l.code}</td>
                       <td><button className="flex items-center gap-1 text-left font-medium" onClick={()=>setOpenCode(expanded?null:l.code)}>{expanded?<ChevronDown size={13}/>:<ChevronRight size={13}/>} {l.name}</button></td>
                       <td className="text-right"><input aria-label={`Δcost ${l.code}`} className="field kpi w-24 text-right" type="number" step="1" value={String(l.costEurPer1000)} onChange={(e)=>setCost(l.code, parseFloat(e.target.value)||0)} /></td>
+                      <td>
+                        <select
+                          aria-label={`Source for Δcost ${l.code}`}
+                          className="field !py-1 text-[11px]"
+                          value={state.provenance[`costs.${l.code}`] ?? "estimated"}
+                          onChange={(e)=>setProvenance(`costs.${l.code}`, e.target.value as Provenance)}
+                        >
+                          {PROVENANCES.map((p) => <option key={p} value={p}>{p}</option>)}
+                        </select>
+                      </td>
                       <td className={`kpi text-right ${l.eurPerKg===null?"text-steel4":l.eurPerKg<0?"text-save":"text-cost"}`}>{l.eurPerKg===null?"n/a":l.eurPerKg.toFixed(2)}</td>
                       <td><select aria-label={`confidence ${l.code}`} className="field" value={l.confidence} onChange={(e)=>setConfidence(l.code, e.target.value as Confidence)}>{CONFIDENCES.map(c=><option key={c} value={c}>{c}</option>)}</select></td>
                       <td className="text-center">{l.tier?<span className={`chip ${l.tier==="T1"?"chip-save":l.tier==="T2"?"chip-amber":"chip-slate"}`}>{l.tier}</span>:<span className="text-steel4">—</span>}</td>
                     </tr>
-                    {expanded&&<tr><td></td><td colSpan={5} className="bg-paper"><label className="field-label" htmlFor={`basis-${l.code}`}>Basis / source note for {l.code}</label><input id={`basis-${l.code}`} className="field" value={l.basis} onChange={(e)=>setBasis(l.code, e.target.value)} placeholder="Where does this number come from?" /></td></tr>}
+                    {expanded&&<tr><td></td><td colSpan={6} className="bg-paper"><label className="field-label" htmlFor={`basis-${l.code}`}>Basis / source note for {l.code}</label><input id={`basis-${l.code}`} className="field" value={l.basis} onChange={(e)=>setBasis(l.code, e.target.value)} placeholder="Where does this number come from?" /></td></tr>}
                   </Fragment>
                 )})}
             </tbody>
-            <tfoot><tr className="bg-paper font-semibold"><td colSpan={2}>Σ included</td><td className="kpi text-right">{totCost<0?`−€${Math.abs(totCost).toLocaleString()}`:`€${totCost.toLocaleString()}`}</td><td colSpan={3}></td></tr></tfoot>
+            <tfoot><tr className="bg-paper font-semibold"><td colSpan={2}>Σ included</td><td className="kpi text-right">{totCost<0?`−€${Math.abs(totCost).toLocaleString()}`:`€${totCost.toLocaleString()}`}</td><td colSpan={4}></td></tr></tfoot>
           </table>
         )}
       </div>

@@ -61,7 +61,11 @@ Static export, no backend. Everything recomputes in the browser.
 - **Board-ready Decision** (`web/app/decision/page.tsx`): auto-generated executive one-pager, print/PDF, Markdown + Excel exports.
 - **Curve extras:** confidence encoding (Low = faded hatched bar), material-flow and € waterfall (`MaterialFlow.tsx`, `CostWaterfall.tsx`).
 - **Quantify split:** Impact (kg) vs Effort (€, confidence, basis) views; input validation; share link / JSON import-export; package builder for mutually-exclusive bundles.
-- **Sensitivity:** tornado of ±20% on all 16 model parameters (`web/lib/sensitivity.ts`, `TornadoChart.tsx`).
+- **Sensitivity:** tornado of ±20% on all 16 model parameters (`web/lib/sensitivity.ts`, `TornadoChart.tsx`), plus four named scenario rows (Base / Conservative / Scale-up / Regulatory push) from framework §6.4 (`web/lib/scenarios.ts`, `ScenarioTable.tsx`).
+- **Revenue overlay:** opt-in upside items on Decision (green premium, share gain, avoided fees) shown as a parallel adjusted €/kg and tier-flip preview — never blended into the base curve (`web/lib/overlay.ts`, `OverlayPanel.tsx`, framework §5.7).
+- **Programmes, not sums:** named packages with documented conflict rules and visible interaction adjustments (durability × closed loop, leasing × over-production), side-by-side comparison, and share-link persistence (`web/lib/packages.ts`, `PackageBuilder.tsx`, framework §8.1).
+- **Decision to action:** sponsor-ready decision memo, review date, and an action tracker with owner / due date / status, CSV export and an annual-review reminder (`web/app/actions/page.tsx`, `exporters.ts`, framework §7 / §8.4). Print/PDF embeds an inline SVG of the curve so the chart survives printing.
+- **Data trust:** curve narrative generated from the current run, per-input provenance, a data-readiness chip, and a ranked "measure these first" gaps panel (`web/lib/narrative.ts`, `readiness.ts`, `DataGaps.tsx`).
 - **Glossary tooltips** (`web/components/Glossary.tsx`) for VM/TM, P/US, cohort, EBIT, upper bound.
 
 ## What's here

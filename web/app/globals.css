@@ -145,9 +145,12 @@ body {
 }
 
 /* ---------- print: board one-pager ---------- */
+.print-chart { display: none; }
+
 @media print {
   header, footer, .no-print, nav { display: none !important; }
   body { background: #fff; }
   .card { border: 1px solid #ddd; box-shadow: none; break-inside: avoid; }
   main { padding: 0 !important; max-width: none !important; }
+  .print-chart { display: block !important; width: 100%; }
 }

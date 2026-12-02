@@ -10,6 +10,7 @@ import { MaterialFlow } from "@/components/MaterialFlow";
 import { CostWaterfall } from "@/components/CostWaterfall";
 import { GlossaryTip } from "@/components/Glossary";
 import { cumulativeKg } from "@/lib/model";
+import { buildCurveNarrative } from "@/lib/narrative";
 
 const SAVE = "#1f9d66";
 const COST = "#c4452b";
@@ -27,6 +28,7 @@ export default function CurvePage() {
   const unitShort = displayCurrency === "EUR" ? "EUR / kg" : "USD / kg";
   const cum = cumulativeKg(sorted);
   const totalKg = cum.length ? cum[cum.length - 1] : 0;
+  const narrative = buildCurveNarrative(sorted, summary, displayCurrency, fx);
 
   // segment per lever: [start, end, costPerKg, kg, code, confidence]
   const segments = useMemo(() => {
@@ -264,18 +266,11 @@ export default function CurvePage() {
         <div className="flex flex-col gap-4 lg:col-span-5">
           <div className="card border-l-4 border-l-save p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-save">Below zero — paybacks</p>
-            <p className="mt-1 text-sm leading-relaxed text-steel2">
-              <strong>6b leasing (−€19.7/kg)</strong> and <strong>8a reduce over-production (−€17.4/kg)</strong> are the
-              wide green bars on the left — the most material at negative cost. The cheap tail (refurbish, waste
-              valorization and reduction, redesign) is Tier 1. Do them first.
-            </p>
+            <p className="mt-1 text-sm leading-relaxed text-steel2">{narrative.belowZero}</p>
           </div>
           <div className="card border-l-4 border-l-amber p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber2">Above zero — strategic</p>
-            <p className="mt-1 text-sm leading-relaxed text-steel2">
-              <strong>7a repair, 7c durability, 7d care</strong> are narrow red bars that still matter — justify with
-              lifetime EBIT and the deliberately-excluded revenue overlay, not by pretending they save money.
-            </p>
+            <p className="mt-1 text-sm leading-relaxed text-steel2">{narrative.aboveZero}</p>
           </div>
           <div className="card p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-steel3">Assumptions baked in</p>

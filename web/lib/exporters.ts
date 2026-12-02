@@ -1,6 +1,9 @@
 import { computeLevers, sortLevers, summarize } from "./model";
+import { computeOverlay } from "./overlay";
+import { allScenarios, computeScenario } from "./scenarios";
+import { computePackage } from "./packages";
 import { LEVERS } from "./levers";
-import type { StudioState } from "./types";
+import type { Package, StudioState } from "./types";
 
 function fmtEur(n: number, dp = 0): string {
   const v = n.toLocaleString("en-IE", { minimumFractionDigits: dp, maximumFractionDigits: dp });
@@ -132,7 +135,111 @@ export function buildMarkdownReport(state: StudioState): string {
   lines.push("- Base curve = cost + EBIT impact only. Green premium and market-share growth are deliberately excluded.");
   lines.push("- Model kg for lever 1c, 6b and life-extension levers is parameter-driven; override with measured data where available.");
   lines.push("");
+
+  lines.push("## 6. Revenue overlay (deliberately separate from the base curve)");
+  lines.push("");
+  if (state.overlay?.enabled && state.overlay.items.length > 0) {
+    const o = computeOverlay(state, levers);
+    lines.push(`Enabled by explicit decision. Tier 1 flips: ${o.flippedCodes.length ? o.flippedCodes.join(" · ") : "none"}.`);
+    lines.push("");
+    lines.push("| Item | € / 1,000 per lever | Applies to | Basis |");
+    lines.push("|---|---|---|---|");
+    for (const item of state.overlay.items) {
+      lines.push(`| ${item.label} | ${fmtEur(item.amountEurPer1000)} | ${item.appliesTo.join(" · ") || "—"} | ${item.basis || "—"} |`);
+    }
+    lines.push("");
+    lines.push("| Lever | Base €/kg | Overlay €/1,000 | Adjusted €/kg | Tier base → adjusted |");
+    lines.push("|---|---|---|---|---|");
+    for (const r of o.rows) {
+      lines.push(`| ${r.code} ${r.name} | ${r.baseEurPerKg === null ? "n/a" : fmtEur(r.baseEurPerKg, 2)} | ${r.overlayEur === 0 ? "—" : fmtEur(r.overlayEur)} | ${r.adjustedEurPerKg === null ? "n/a" : fmtEur(r.adjustedEurPerKg, 2)} | ${r.baseTier ?? "—"} → ${r.adjustedTier ?? "—"} |`);
+    }
+    lines.push("");
+    lines.push(`Σ included Δcost with overlay: ${fmtEur(o.totalEurPer1000)} (base: ${fmtEur(s.includedCostEur)}).`);
+  } else {
+    lines.push("Off. Base curve = cost + EBIT impact only; no revenue upside has been blended in.");
+  }
+  lines.push("");
+
+  lines.push("## 7. Scenario comparison");
+  lines.push("");
+  lines.push("| Scenario | kg avoided | Δcost | CO₂e | VM/US | Assumptions |");
+  lines.push("|---|---|---|---|---|---|");
+  for (const sc of allScenarios(state)) {
+    const r = computeScenario(state, sc);
+    lines.push(`| ${r.name} | ${r.kg.toFixed(0)} | ${fmtEur(r.costEur)} | ${r.co2eKg.toFixed(0)} | ${r.vmUs.toFixed(3)} | ${r.description} |`);
+  }
+  lines.push("");
+  lines.push("Scenarios change model parameters only — gates, costs and the base curve are unchanged.");
+  lines.push("");
+
+  lines.push("## 8. Programmes (mutually exclusive packages)");
+  lines.push("");
+  if (state.packages.length === 0) {
+    lines.push("No packages defined. The Σ row above is an upper bound, not a plan.");
+  } else {
+    for (const pkg of state.packages) {
+      const r = computePackage(state, pkg);
+      lines.push(`### ${pkg.name}`);
+      lines.push("");
+      lines.push(`Levers: ${pkg.leverCodes.join(" · ") || "—"}${pkg.note ? ` — ${pkg.note}` : ""}`);
+      lines.push(`Σ ${r.kg.toFixed(0)} kg avoided · ${fmtEur(r.costEurPer1000)} Δcost · ${r.co2eKg.toFixed(0)} kg CO₂e${r.kg > 0 ? ` · ${fmtEur(r.costEurPer1000 / r.kg, 2)}/kg` : ""}`);
+      lines.push(`Conflicts: ${r.conflicts.length ? r.conflicts.map((c) => `${c.codes.join("+")} (${c.severity}) — ${c.reason}`).join("; ") : "none"}.`);
+      lines.push(`Adjustments: ${r.adjustments.length ? r.adjustments.map((a) => `${a.label} ${a.deltaKg > 0 ? "+" : ""}${a.deltaKg.toFixed(1)} kg — ${a.reason}`).join("; ") : "none"}.`);
+      lines.push("");
+    }
+  }
   return lines.join("\n");
+}
+
+/** Sponsor-ready memo: decision metadata wrapped around the full evidence report. */
+export function buildDecisionMemo(state: StudioState, pkg?: Package): string {
+  const d = state.decision;
+  const selected = pkg ?? state.packages.find((p) => p.id === state.activePackageId);
+  const lines: string[] = [];
+  lines.push(`# Decision memo — ${state.inputs.productName || "Untitled product"}`);
+  lines.push("");
+  lines.push(`**Ask:** ${d.ask}`);
+  lines.push("");
+  lines.push(`**Sponsor:** ${d.sponsor || "—"} · **Owner:** ${d.owner || "—"} · **Date:** ${d.date} · **Review due:** ${d.reviewDue}`);
+  lines.push("");
+  lines.push(`**Recommended programme:** ${selected ? `${selected.name} (${selected.leverCodes.join(" · ") || "no levers"})` : "none — define a package"}`);
+  lines.push("");
+  lines.push("> Illustrative model outputs, not measurements. Review the assumptions and the data-readiness notes before committing capital.");
+  lines.push("");
+  lines.push("---");
+  lines.push("");
+  lines.push(buildMarkdownReport(state));
+  lines.push("");
+  lines.push("---");
+  lines.push("");
+  lines.push("## Sign-off");
+  lines.push("");
+  lines.push(`- [ ] Sponsor approves the ask (${d.sponsor || "name required"}) — date: __________`);
+  lines.push(`- [ ] Owner accepts delivery (${d.owner || "name required"}) — date: __________`);
+  lines.push(`- [ ] Current status: ${d.signOff ? "signed off" : "not signed off"}`);
+  lines.push(`- [ ] Revisit by ${d.reviewDue} or on a ±20% move in a dominant parameter (§8.4).`);
+  lines.push("");
+  lines.push("## Actions");
+  lines.push("");
+  if (state.actions.length === 0) {
+    lines.push("No actions tracked yet. Use 'Turn package into actions' on the Decision page.");
+  } else {
+    for (const a of state.actions) {
+      lines.push(`- [${a.status === "done" ? "x" : " "}] ${a.title} — ${a.owner || "owner TBD"}, due ${a.dueDate || "TBD"}${a.note ? ` — ${a.note}` : ""}`);
+    }
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+
+const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+
+export function buildActionsCsv(state: StudioState): string {
+  const header = "title,owner,dueDate,status,lever,package,note";
+  const rows = state.actions.map((a) => [
+    a.title, a.owner, a.dueDate, a.status, a.leverCode ?? "", a.packageId ?? "", a.note,
+  ].map(csvCell).join(","));
+  return [header, ...rows].join("\n");
 }
 
 export function downloadText(filename: string, content: string, mime = "text/markdown") {

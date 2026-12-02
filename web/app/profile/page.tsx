@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { useStudio } from "@/lib/AppContext";
-import type { Currency, ProductInputs } from "@/lib/types";
+import type { Currency, ProductInputs, Provenance } from "@/lib/types";
+import { PROVENANCES } from "@/lib/readiness";
 import { GlossaryTip } from "@/components/Glossary";
 import { ArrowRight, ArrowLeft, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { validateInputs } from "@/lib/validation";
 
 export default function ProfilePage() {
-  const { state, factors: f, setInput, preset, loadPreset } = useStudio();
+  const { state, factors: f, setInput, setProvenance, preset, loadPreset } = useStudio();
   const i = state.inputs;
   const [tab, setTab] = useState<"essentials" | "advanced">("essentials");
   const errs = validateInputs(i);
@@ -96,6 +97,19 @@ export default function ProfilePage() {
                   onChange={num(key)}
                 />
                 {hint && <p className="field-hint">{hint}</p>}
+                {tab === "essentials" && (
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <span className="text-[10px] uppercase tracking-wide text-steel4">Source</span>
+                    <select
+                      aria-label={`Source for ${label}`}
+                      className="field !w-auto !py-1 text-[11px]"
+                      value={state.provenance[`inputs.${key}`] ?? "estimated"}
+                      onChange={(e) => setProvenance(`inputs.${key}`, e.target.value as Provenance)}
+                    >
+                      {PROVENANCES.map((p) => <option key={p} value={p}>{p}</option>)}
+                    </select>
+                  </div>
+                )}
               </div>
             ))}
           </div>
