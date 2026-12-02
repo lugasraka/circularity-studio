@@ -224,7 +224,7 @@ export interface Action {
 - Acceptance: an action created on Decision appears on `/actions`, survives reload/share link, exports to CSV; print PDF contains chart + memo + actions.
 
 Checklist: [x] types/defaults [x] memo builder [x] CSV export [x] print embedding [x] actions page [x] navigation links [ ] manual PDF check (needs a browser — verify chart, memo and actions appear in the printed PDF).
-- Implementation note: print uses an inline SVG chart (`PrintChart.tsx`) rather than `EChart.getDataURL`, so the image is in the static HTML and does not depend on canvas capture at print time.
+- Implementation note: the inline SVG chart (`DecisionChart.tsx`) is visible on screen and in print, rather than relying on `EChart.getDataURL`, so the image is in the static HTML and does not depend on canvas capture at print time. The interactive ECharts view remains on `/curve`.
 
 ---
 
@@ -281,6 +281,7 @@ Checklist: [x] types/defaults [x] memo builder [x] CSV export [x] print embeddin
 | 2026-12-02 | `3a` blocks a package rather than merely warning | Framework §5.4 folds it into 1c/5a — it must not be counted twice |
 | 2026-12-02 | Print chart is an inline SVG, hidden on screen | Canvas `getDataURL` only exists after ECharts mounts; the SVG is in the static HTML and prints on every page |
 | 2026-12-02 | Decision memo wraps the full Markdown report with metadata | Reuses one source of truth for the evidence tables instead of duplicating them |
+| 2026-12-02 | Decision SVG shown on screen as well as in print | The curve belongs on the decision page; keeping it inline avoids a second canvas and keeps PDF output reliable |
 
 ## Recommended execution order
 

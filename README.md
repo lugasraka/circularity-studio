@@ -64,7 +64,7 @@ The app is a static export with no backend.
 - Sensitivity: a ±20% tornado over all 16 model parameters (`web/lib/sensitivity.ts`, `TornadoChart.tsx`), plus four named scenarios (Base, Conservative, Scale-up, Regulatory push) from §6.4 (`web/lib/scenarios.ts`, `ScenarioTable.tsx`).
 - Revenue overlay: add upside items on Decision (green premium, share gain, avoided fees) to see an adjusted €/kg and tier-flip preview. This stays separate from the base curve (`web/lib/overlay.ts`, `OverlayPanel.tsx`, §5.7).
 - Named packages replace the upper-bound Σ with investable programmes. Conflict rules and interaction adjustments (durability × closed loop, leasing × over-production) are shown explicitly, with side-by-side comparison and share-link persistence (`web/lib/packages.ts`, `PackageBuilder.tsx`, §8.1).
-- Decision to action: a sponsor-ready memo, review date and action tracker with owner, due date and status, plus CSV export and an annual-review reminder (`web/app/actions/page.tsx`, `exporters.ts`, §7 and §8.4). Print/PDF embeds an inline SVG of the curve so the chart survives printing.
+- Decision to action: a sponsor-ready memo, review date and action tracker with owner, due date and status, plus CSV export and an annual-review reminder (`web/app/actions/page.tsx`, `exporters.ts`, §7 and §8.4). The Decision page shows an inline SVG of the curve on screen and in print/PDF, with a link to the interactive version.
 - Data quality: the curve narrative is generated from the current run; inputs carry provenance, a readiness chip and a ranked "measure these first" list (`web/lib/narrative.ts`, `readiness.ts`, `DataGaps.tsx`).
 - Glossary tooltips (`web/components/Glossary.tsx`) explain VM/TM, P/US, cohort, EBIT and upper bound.
 

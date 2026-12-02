@@ -11,7 +11,7 @@ import { DataGaps } from "@/components/DataGaps";
 import { OverlayPanel } from "@/components/OverlayPanel";
 import { ScenarioTable } from "@/components/ScenarioTable";
 import { PackageBuilder } from "@/components/PackageBuilder";
-import { PrintChart } from "@/components/PrintChart";
+import { DecisionChart } from "@/components/DecisionChart";
 
 const TIER_META: Record<Exclude<Tier, null>, { label: string; sub: string; accent: string; chip: string }> = {
   T1: { label: "Tier 1 — No-regret", sub: "Cost < 0 — these pay for themselves. Sign the business case; fund the rest from them.", accent: "border-l-save", chip: "chip-save" },
@@ -80,7 +80,7 @@ export default function DecisionPage() {
           <span>·</span>
           <span>US: {state.inputs.usStatement}</span>
         </div>
-        <PrintChart />
+        <DecisionChart />
         <p className="mt-3 border-t border-mist pt-3 text-[11px] text-steel4">
           Illustrative values — replace with measured BOM &amp; costs before investing. Σ excludes revenue upside. Full method: docs/circularity-decision-framework.md §5.
         </p>
