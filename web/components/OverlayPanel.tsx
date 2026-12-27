@@ -46,7 +46,7 @@ export function OverlayPanel() {
   };
 
   return (
-    <section className="card mt-6 border-l-4 border-l-save p-5 no-print">
+    <section className="card mt-6 bg-savebg p-5 no-print">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-save">Optional overlay — revenue upside</p>

@@ -12,12 +12,14 @@ export default function LeversPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="kicker">Step 3 — Screen the levers</p>
-          <h1 className="h-display mt-2 text-3xl font-semibold">Twenty levers, three gate questions.</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
-            Any N parks the lever. Record the reason; it stays with the file.
-          </p>
+        <div className="flex items-start gap-4">
+          <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>3</span>
+          <div>
+            <h1 className="h-display text-3xl font-semibold sm:text-4xl">Twenty levers, three gate questions.</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
+              Any N parks the lever. Record the reason; it stays with the file.
+            </p>
+          </div>
         </div>
         <div className="card flex items-center gap-4 px-5 py-3">
           <p className="kpi font-display text-4xl font-semibold text-steel2">{inc}<span className="text-lg text-steel4">/20</span></p>
@@ -34,7 +36,7 @@ export default function LeversPage() {
           return (
             <section key={group}>
               <h2 className="flex items-center gap-3 font-display text-xl font-semibold text-steel">
-                <span className="inline-block h-5 w-1.5 rounded-full bg-amber" aria-hidden />
+                <span className="inline-block h-2.5 w-2.5 bg-amber" aria-hidden />
                 {group}
               </h2>
               <div className="mt-3 grid gap-3 md:grid-cols-2">

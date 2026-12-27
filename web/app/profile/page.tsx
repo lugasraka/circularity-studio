@@ -5,6 +5,7 @@ import { useStudio } from "@/lib/AppContext";
 import type { Currency, ProductInputs, Provenance } from "@/lib/types";
 import { PROVENANCES } from "@/lib/readiness";
 import { GlossaryTip } from "@/components/Glossary";
+import { formatNumber } from "@/lib/format";
 import { ArrowRight, ArrowLeft, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { validateInputs } from "@/lib/validation";
@@ -42,18 +43,22 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <p className="kicker">Step 1 — Product profile</p>
-      <h1 className="h-display mt-2 text-3xl font-semibold">Define the product &amp; the service</h1>
-      <div className="mt-4 flex items-center gap-2">
+      <div className="flex items-start gap-4 border-b-2 border-ink pb-5">
+        <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>1</span>
+        <div>
+          <h1 className="h-display text-3xl font-semibold sm:text-4xl">Define the product &amp; the service</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
+            Start with <strong>Essentials</strong> — five numbers define the story. Advanced costs can wait until you have data.
+            The useful-service statement matters most: <GlossaryTip term="US">one measurable sentence</GlossaryTip>, unchanged across every lever.
+          </p>
+        </div>
+      </div>
+      <div className="mt-5 flex items-center gap-2">
         <span className="text-[11px] font-bold uppercase tracking-widest text-steel4">Example product:</span>
         <button onClick={() => loadPreset("drill")} className={`rounded-full px-3 py-1 text-xs font-bold ${preset==="drill"?"bg-ink text-paper":"border border-mist bg-white text-steel2"}`}>Cordless drill</button>
         <button onClick={() => loadPreset("chair")} className={`rounded-full px-3 py-1 text-xs font-bold ${preset==="chair"?"bg-ink text-paper":"border border-mist bg-white text-steel2"}`}>Ergonomic chair</button>
         <span className="text-[11px] text-steel4 ml-1">Switch to see same method, different BOM.</span>
       </div>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-steel2">
-        Start with <strong>Essentials</strong> — five numbers define the story. Advanced costs can wait until you have data.
-        The useful-service statement matters most: <GlossaryTip term="US">one measurable sentence</GlossaryTip>, unchanged across every lever.
-      </p>
       {errs.length>0 && <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber/40 bg-[#faf0d3] p-3 text-[12px] text-steel2"><AlertTriangle size={14} className="mt-0.5 text-amber2 shrink-0" /><div><strong>{errs.length} issue{errs.length>1?"s":""} —</strong> {errs.slice(0,2).map(e=>e.message).join(" · ")}{errs.length>2?` · +${errs.length-2} more`:""}</div></div>}
 
       <div className="mt-6 flex gap-2">
@@ -137,9 +142,9 @@ export default function ProfilePage() {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="card sticky top-20 bg-steel text-paper p-6">
+          <div className="card border-[#1f3252] bg-steel p-6 text-paper xl:sticky xl:top-24">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber">Live — the three factors</p>
-            <p className="mt-1 text-[11px] text-paper/60"><GlossaryTip term="VM/US">VM/US</GlossaryTip> = (<GlossaryTip term="Factor 1">VM/TM</GlossaryTip>) × (<GlossaryTip term="Factor 2">TM/P</GlossaryTip>) × (<GlossaryTip term="Factor 3">P/US</GlossaryTip>)</p>
+            <p className="mt-1 text-[11px] text-paper/80"><GlossaryTip term="VM/US">VM/US</GlossaryTip> = (<GlossaryTip term="Factor 1">VM/TM</GlossaryTip>) × (<GlossaryTip term="Factor 2">TM/P</GlossaryTip>) × (<GlossaryTip term="Factor 3">P/US</GlossaryTip>)</p>
             <dl className="mt-4 divide-y divide-white/10">
               {[
                 ["P — product mass", `${f.mass.toFixed(2)} kg`],
@@ -151,21 +156,21 @@ export default function ProfilePage() {
                 ["VM / US — headline", `${f.vmUsPerYear.toFixed(3)} kg per unit-yr`],
                 ["VM / US × cohort", `${f.vmUsCohort.toFixed(1)} kg per cohort-yr`],
                 ["EBIT per unit", `€${f.ebitUnit.toFixed(0)}`],
-                ["EBIT per cohort", `€${f.ebitCohort.toLocaleString()}`],
+                ["EBIT per cohort", `€${formatNumber(f.ebitCohort)}`],
               ].map(([k, v]) => (
                 <div key={k as string} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="text-[12px] text-paper/70">{k}</dt>
+                  <dt className="text-[12px] text-paper/80">{k}</dt>
                   <dd className="kpi text-sm font-semibold text-paper">{v}</dd>
                 </div>
               ))}
             </dl>
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-ink/50 px-4 py-3">
-              <span className="text-[11px] text-paper/60">Identity check</span>
-              <span className={`kpi text-xs font-bold ${f.identityResidual < 1e-9 ? "text-save" : "text-cost"}`}>
-                {f.identityResidual < 1e-9 ? "PASS ✓" : f.identityResidual.toExponential(2)}
+            <div className="mt-4 flex items-center justify-between border-t border-white/20 pt-3">
+              <span className="text-[11px] text-paper/75">Identity check</span>
+              <span className={`kpi text-xs font-bold ${f.identityResidual < 1e-9 ? "text-[#7fd6a8]" : "text-[#ff9d8a]"}`}>
+                {f.identityResidual < 1e-9 ? "PASS" : f.identityResidual.toExponential(2)}
               </span>
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-paper/55">
+            <p className="mt-3 text-[11px] leading-relaxed text-paper/75">
               Factor 1 moves with recirculation levers, Factor 2 with efficiency, Factor 3 with business models. They multiply — so 20% off each = −48.8% overall.
             </p>
             <p className="mt-3 text-[11px] text-amber">Tip: try virgin share 0.5 on BOM to see Factor 1 drop.</p>

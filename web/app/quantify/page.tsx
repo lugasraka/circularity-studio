@@ -11,6 +11,7 @@ import { Link2, Upload, Download, TrendingUp } from "lucide-react";
 import { copyShareLink, exportStateJson, importStateJson } from "@/lib/share";
 import { TornadoChart } from "@/components/TornadoChart";
 import { GlossaryTip } from "@/components/Glossary";
+import { formatNumber } from "@/lib/format";
 
 const CONFIDENCES: Confidence[] = ["High", "Medium", "Low", "—"];
 
@@ -42,19 +43,23 @@ export default function QuantifyPage() {
       try {
         const s = importStateJson(t);
         setStateDirect(s);
-        setShareMsg("Imported ✓");
+        setShareMsg("Imported");
       } catch { setShareMsg("Import failed — invalid JSON"); }
     });
   };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <p className="kicker">Step 4 — Quantify the levers</p>
-      <h1 className="h-display mt-2 text-3xl font-semibold">kg comes from the model. Costs are analyst input.</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
-        Two lenses: <strong>Impact</strong> (kg avoided, <GlossaryTip term="€/kg">€/kg</GlossaryTip>) and <strong>Effort</strong> (Δcost, confidence, basis).
-        Switch views instead of scrolling sideways. <GlossaryTip term="upper bound">Σ is an upper bound</GlossaryTip> — package builder on Decision fixes double-counting.
-      </p>
+      <div className="flex items-start gap-4 border-b-2 border-ink pb-5">
+        <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>4</span>
+        <div>
+          <h1 className="h-display text-3xl font-semibold sm:text-4xl">kg comes from the model. Costs are analyst input.</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
+            Two lenses: <strong>Impact</strong> (kg avoided, <GlossaryTip term="€/kg">€/kg</GlossaryTip>) and <strong>Effort</strong> (Δcost, confidence, basis).
+            Switch views instead of scrolling sideways. <GlossaryTip term="upper bound">Σ is an upper bound</GlossaryTip> — package builder on Decision fixes double-counting.
+          </p>
+        </div>
+      </div>
 
       {errs.length > 0 && (
         <div className="mt-4 rounded-xl border border-cost/30 bg-costbg p-4">
@@ -133,7 +138,7 @@ export default function QuantifyPage() {
                   </Fragment>
                 )})}
             </tbody>
-            <tfoot><tr className="bg-paper font-semibold"><td colSpan={2}>Σ included</td><td className="kpi text-right">{totCost<0?`−€${Math.abs(totCost).toLocaleString()}`:`€${totCost.toLocaleString()}`}</td><td colSpan={4}></td></tr></tfoot>
+            <tfoot><tr className="bg-paper font-semibold"><td colSpan={2}>Σ included</td><td className="kpi text-right">{totCost<0?`−€${formatNumber(Math.abs(totCost))}`:`€${formatNumber(totCost)}`}</td><td colSpan={4}></td></tr></tfoot>
           </table>
         )}
       </div>

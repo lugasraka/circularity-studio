@@ -11,11 +11,15 @@ import { CostWaterfall } from "@/components/CostWaterfall";
 import { GlossaryTip } from "@/components/Glossary";
 import { cumulativeKg } from "@/lib/model";
 import { buildCurveNarrative } from "@/lib/narrative";
+import { formatNumber } from "@/lib/format";
 
-const SAVE = "#1f9d66";
-const COST = "#c4452b";
+const SAVE = "#157347";
+const COST = "#b23a22";
 const NEUTRAL = "#a8a696";
 const INK = "#0e1f38";
+const PAPER = "#f7f5f0";
+const AXIS = "#55606e";
+const FONT_STACK = "Inter, system-ui, sans-serif";
 
 export default function CurvePage() {
   const { sorted, summary, state, levers } = useStudio();
@@ -74,17 +78,17 @@ export default function CurvePage() {
         name: "Virgin material avoided — cumulative, kg per 1,000 units",
         nameLocation: "middle",
         nameGap: 32,
-        nameTextStyle: { color: "#77808d", fontSize: 11, fontFamily: "Inter, sans-serif" },
+        nameTextStyle: { color: AXIS, fontSize: 11, fontFamily: FONT_STACK },
         splitLine: { show: false },
         axisLine: { lineStyle: { color: "#c9c5b8" } },
         axisTick: { show: false },
-        axisLabel: { color: "#55606e", fontFamily: "Inter, sans-serif" },
+        axisLabel: { color: "#55606e", fontFamily: FONT_STACK },
       },
       yAxis: [
         {
           type: "value",
           name: unitShort,
-          nameTextStyle: { color: "#77808d", fontSize: 11, fontFamily: "Inter, sans-serif" },
+          nameTextStyle: { color: AXIS, fontSize: 11, fontFamily: FONT_STACK },
           splitLine: { lineStyle: { type: "dashed", color: "#e7e4db" } },
           axisLabel: { color: "#55606e", formatter: "{value}" },
         },
@@ -94,7 +98,7 @@ export default function CurvePage() {
           min: 0,
           max: xMax,
           show: showCumulative,
-          nameTextStyle: { color: "#77808d", fontSize: 11 },
+          nameTextStyle: { color: AXIS, fontSize: 11, fontFamily: FONT_STACK },
           splitLine: { show: false },
           axisLabel: { color: "#55606e" },
         },
@@ -130,7 +134,7 @@ export default function CurvePage() {
               style: api.style({
                 fill: base,
                 opacity,
-                stroke: conf === "Low" ? "#0e1f38" : "none",
+                stroke: conf === "Low" ? INK : "none",
                 lineDash: conf === "Low" ? [3,3] : undefined,
               }),
             };
@@ -168,7 +172,7 @@ export default function CurvePage() {
   const downloadPng = () => {
     const chart = chartRef.current;
     if (!chart) return;
-    const url = chart.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#f7f5f0" });
+    const url = chart.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: PAPER });
     const a = document.createElement("a");
     a.href = url;
     a.download = `circularity-cost-curve-${displayCurrency.toLowerCase()}.png`;
@@ -181,8 +185,10 @@ export default function CurvePage() {
   if (sorted.length === 0) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <p className="kicker">Step 5 — The curve</p>
-        <h1 className="h-display mt-2 text-3xl font-semibold">Nothing on the curve yet.</h1>
+        <div className="flex items-start gap-4 border-b-2 border-ink pb-5">
+          <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>5</span>
+          <h1 className="h-display text-3xl font-semibold sm:text-4xl">Nothing on the curve yet.</h1>
+        </div>
         <div className="card mt-6 max-w-2xl p-10 text-center">
           <p className="font-display text-2xl font-semibold text-ink">No levers are screened in.</p>
           <p className="mt-3 text-sm leading-relaxed text-steel2">
@@ -200,13 +206,15 @@ export default function CurvePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="kicker">Step 5 — The curve</p>
-          <h1 className="h-display mt-2 text-3xl font-semibold">Width is the <GlossaryTip term="€/kg">kg avoided</GlossaryTip>.</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
+        <div className="flex items-start gap-4">
+          <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>5</span>
+          <div>
+            <h1 className="h-display text-3xl font-semibold sm:text-4xl">Width is the kg avoided.</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
             Bar height is <GlossaryTip term="€/kg">€/kg</GlossaryTip> (negative = pays for itself). Width is kg avoided
-            per <GlossaryTip term="cohort">{state.inputs.cohortSize.toLocaleString()} units</GlossaryTip>. Hover any bar for numbers. Currency: {currency} — <GlossaryTip term="€/kg">{currency} on Profile</GlossaryTip>.
-          </p>
+            per <GlossaryTip term="cohort">{formatNumber(state.inputs.cohortSize)} units</GlossaryTip>. Hover any bar for numbers. Currency: {currency} — <GlossaryTip term="€/kg">{currency} on Profile</GlossaryTip>.
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -223,7 +231,7 @@ export default function CurvePage() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-2">
         <MaterialFlow />
         <CostWaterfall />
       </div>
@@ -231,10 +239,13 @@ export default function CurvePage() {
       <div className="card mt-6 p-4 sm:p-6">
         <EChart option={option} height={440} instanceRef={chartRef} />
         <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-steel2">
-          <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#1f9d66] opacity-100" /> High confidence — solid</span>
-          <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-[#1f9d66] opacity-80" /> Medium — 80%</span>
-          <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm border border-ink bg-[#1f9d66] opacity-45" /> Low — 45% hatched (inspect basis)</span>
-          <span className="ml-auto flex gap-2"><span className="text-save">● below zero (saves)</span><span className="text-cost">● above zero (costs)</span></span>
+          <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-save opacity-100" /> High confidence — solid</span>
+          <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-save opacity-80" /> Medium — 80%</span>
+          <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-sm border border-ink bg-save opacity-45" /> Low — 45% hatched (inspect basis)</span>
+          <span className="ml-auto flex gap-3">
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-save" aria-hidden /> below zero (saves)</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cost" aria-hidden /> above zero (costs)</span>
+          </span>
         </div>
       </div>
 
@@ -254,22 +265,22 @@ export default function CurvePage() {
                   <td>{l.name}</td>
                   <td className="kpi text-right">{l.kg.toFixed(1)}</td>
                   <td className={`kpi text-right ${(l.eurPerKg ?? 0) < 0 ? "text-save" : "text-cost"}`}>{displayCurrency === "EUR" ? l.eurPerKg?.toFixed(2) : l.usdPerKg?.toFixed(2)}</td>
-                  <td className="kpi text-right">{l.costEurPer1000 < 0 ? "−" : ""}{currency}{Math.abs((displayCurrency === "EUR" ? l.costEurPer1000 : l.costEurPer1000 / fx)).toLocaleString()}</td>
+                  <td className="kpi text-right">{l.costEurPer1000 < 0 ? "−" : ""}{currency}{formatNumber(Math.abs((displayCurrency === "EUR" ? l.costEurPer1000 : l.costEurPer1000 / fx)))}</td>
                   <td><span className={`chip ${l.tier === "T1" ? "chip-save" : l.tier === "T2" ? "chip-amber" : "chip-slate"}`}>{l.tier}</span></td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="field-hint mt-2">Σ — kg avoided {summary.includedKg.toFixed(0)} (upper bound) · Δcost {summary.includedCostEur < 0 ? "−" : ""}€{Math.abs(summary.includedCostEur).toLocaleString()} · CO₂e {summary.includedCo2eKg.toFixed(0)} kg</p>
+          <p className="field-hint mt-2">Σ — kg avoided {summary.includedKg.toFixed(0)} (upper bound) · Δcost {summary.includedCostEur < 0 ? "−" : ""}€{formatNumber(Math.abs(summary.includedCostEur))} · CO₂e {summary.includedCo2eKg.toFixed(0)} kg</p>
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
-          <div className="card border-l-4 border-l-save p-5">
+          <div className="card bg-savebg p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-save">Below zero — paybacks</p>
             <p className="mt-1 text-sm leading-relaxed text-steel2">{narrative.belowZero}</p>
           </div>
-          <div className="card border-l-4 border-l-amber p-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber2">Above zero — strategic</p>
+          <div className="card bg-[#faf0d3] p-5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a6b14]">Above zero — strategic</p>
             <p className="mt-1 text-sm leading-relaxed text-steel2">{narrative.aboveZero}</p>
           </div>
           <div className="card p-5">

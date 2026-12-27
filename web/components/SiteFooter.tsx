@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-display text-lg font-semibold text-paper">Circularity Studio</p>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-paper/60">
+            <p className="mt-1 max-w-md text-xs leading-relaxed text-paper/75">
               A general-purpose decision framework: decompose any product into virgin
               materials per unit of service, quantify the 20 circularity levers, and rank
               them by cost per kg of virgin material avoided.
@@ -26,10 +26,10 @@ export function SiteFooter() {
             >
               <Code2 size={13} strokeWidth={2} /> Source
             </a>
-            <span className="text-paper/60">Illustrative values — verify with your own data</span>
+            <span className="text-paper/75">Illustrative values — verify with your own data</span>
           </div>
         </div>
-        <p className="mt-6 border-t border-white/10 pt-4 text-[11px] text-paper/60">
+        <p className="mt-6 border-t border-white/10 pt-4 text-[11px] text-paper/75">
           Built on the Circularity Decision Framework (docs/circularity-decision-framework.md).
           Base curve = cost + EBIT impact only; revenue upside is deliberately excluded.
         </p>

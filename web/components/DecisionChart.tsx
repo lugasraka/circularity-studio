@@ -49,7 +49,7 @@ export function DecisionChart() {
               y={y}
               width={Math.max(0.5, w)}
               height={Math.max(0.5, h)}
-              fill={(l.eurPerKg ?? 0) < 0 ? "#1f9d66" : "#c4452b"}
+              fill={(l.eurPerKg ?? 0) < 0 ? "#157347" : "#b23a22"}
               opacity={opacity}
             />
           );

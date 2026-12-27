@@ -38,9 +38,9 @@ const PIPELINE = [
 export default function MethodPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <p className="kicker">Method &amp; caveats</p>
-      <h1 className="h-display mt-2 text-4xl font-semibold">How the framework thinks</h1>
-      <p className="mt-3 max-w-2xl leading-relaxed text-steel2">
+      <div className="border-b-2 border-ink pb-5">
+        <h1 className="h-display text-4xl font-semibold sm:text-5xl">How the framework thinks</h1>
+        <p className="mt-3 max-w-2xl leading-relaxed text-steel2">
         One decomposition, one curve, three tiers. The full written method lives in
         <a
           href="https://github.com/lugasraka/circularity-studio/blob/main/docs/circularity-decision-framework.md"
@@ -51,7 +51,8 @@ export default function MethodPage() {
           docs/circularity-decision-framework.md
         </a>
         — read it when someone challenges a number.
-      </p>
+        </p>
+      </div>
 
       {/* ============ the identity ============ */}
       <section className="mt-10">
@@ -60,7 +61,7 @@ export default function MethodPage() {
           <div className="flex flex-col items-center justify-center rounded-2xl bg-ink px-6 py-8 text-center">
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber">Headline metric</p>
             <p className="kpi mt-3 font-display text-4xl font-semibold text-paper">VM / US</p>
-            <p className="mt-2 text-[12px] leading-snug text-paper/65">virgin materials per unit<br />of useful service</p>
+            <p className="mt-2 text-[12px] leading-snug text-paper/80">virgin materials per unit<br />of useful service</p>
             <p className="kpi mt-4 rounded-lg bg-steel px-3 py-1.5 text-[11px] font-semibold text-amber">drill example: 0.170 kg per drill-year</p>
           </div>
 
@@ -72,9 +73,9 @@ export default function MethodPage() {
 
           <div className="flex flex-col gap-2">
             {FACTORS.map((f) => (
-              <div key={f.factor} className="flex items-center gap-3 rounded-2xl border border-mist bg-white p-3 shadow-sm">
+              <div key={f.factor} className="flex items-center gap-3 rounded-2xl border border-mist bg-white p-3">
                 <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-steel text-center">
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-paper/70">{f.factor}</span>
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-paper/80">{f.factor}</span>
                   <span className="kpi mt-0.5 text-[11px] font-bold text-amber">{f.ratio}</span>
                 </div>
                 <div className="min-w-0">
@@ -99,7 +100,7 @@ export default function MethodPage() {
         <div className="mt-4 flex flex-wrap gap-2">
           {PIPELINE.map(([n, t], i) => (
             <span key={n} className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-mist bg-white py-1.5 pl-1.5 pr-3 text-[12px] font-semibold shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-mist bg-white py-1.5 pl-1.5 pr-3 text-[12px] font-semibold">
                 <span className="kpi flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-amber">{n}</span>
                 {t}
               </span>

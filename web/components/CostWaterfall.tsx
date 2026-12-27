@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import type * as echarts from "echarts";
 import { EChart } from "./EChart";
 import { useStudio } from "@/lib/AppContext";
+import { formatNumber } from "@/lib/format";
 
 export function CostWaterfall() {
   const { sorted, summary } = useStudio();
@@ -24,7 +25,7 @@ export function CostWaterfall() {
       const end = acc;
       base.push(Math.min(start, end));
       delta.push(Math.abs(end - start));
-      colors.push(l.costEurPer1000 < 0 ? "#1f9d66" : "#c4452b");
+      colors.push(l.costEurPer1000 < 0 ? "#157347" : "#b23a22");
       cum.push(end);
     });
     cats.push("Net");
@@ -41,14 +42,14 @@ export function CostWaterfall() {
           const idx = arr[0]?.dataIndex;
           const name = cats[idx];
           if (name === "Start 0") return "Starting point €0";
-          if (name === "Net") return `Net Δcost <b>€${summary.includedCostEur.toLocaleString()}</b> · ${summary.includedKg.toFixed(0)} kg avoided`;
+          if (name === "Net") return `Net Δcost <b>€${formatNumber(summary.includedCostEur)}</b> · ${summary.includedKg.toFixed(0)} kg avoided`;
           const l = sorted.find((x) => x.code === name);
           if (!l) return name;
-          return `${l.code} ${l.name}<br/>Δcost <b>€${l.costEurPer1000.toLocaleString()}</b> · ${l.kg.toFixed(1)} kg<br/>Cumulative <b>€${cum[idx].toLocaleString()}</b>`;
+          return `${l.code} ${l.name}<br/>Δcost <b>€${formatNumber(l.costEurPer1000)}</b> · ${l.kg.toFixed(1)} kg<br/>Cumulative <b>€${formatNumber(cum[idx])}</b>`;
         },
       } as echarts.EChartsCoreOption["tooltip"],
       xAxis: { type: "category", data: cats, axisLabel: { fontSize: 10, rotate: 45, interval: 0 } },
-      yAxis: { type: "value", name: "Cumulative € / 1,000", axisLabel: { formatter: (v: number) => v.toLocaleString() } },
+      yAxis: { type: "value", name: "Cumulative € / 1,000", axisLabel: { formatter: (v: number) => formatNumber(v) } },
       grid: { left: 62, right: 16, top: 36, bottom: 78 },
       series: [
         {
@@ -80,9 +81,9 @@ export function CostWaterfall() {
             formatter: (p: unknown) => {
               const idx = (p as { dataIndex: number }).dataIndex;
               if (idx === 0) return "";
-              if (idx === cats.length - 1) return `€${acc.toLocaleString()}`;
+              if (idx === cats.length - 1) return `€${formatNumber(acc)}`;
               const l = sorted[idx - 1];
-              return l ? `€${Math.abs(l.costEurPer1000).toLocaleString()}` : "";
+              return l ? `€${formatNumber(Math.abs(l.costEurPer1000))}` : "";
             },
           },
           markLine: {
@@ -102,7 +103,7 @@ export function CostWaterfall() {
       <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-steel3">€ waterfall — how savings stack to net</p>
       <p className="mt-1 text-[11px] text-steel2">Ordered by €/kg (cheapest saving first). Green below zero = savings that fund the red investments.</p>
       <div className="mt-3"><EChart option={option} height={300} instanceRef={ref} /></div>
-      <p className="mt-2 text-[11px] text-steel4">Math check: Σ Δcost = {summary.includedCostEur.toLocaleString()} €/1,000 · {summary.includedKg.toFixed(0)} kg avoided</p>
+      <p className="mt-2 text-[11px] text-steel4">Math check: Σ Δcost = {formatNumber(summary.includedCostEur)} €/1,000 · {summary.includedKg.toFixed(0)} kg avoided</p>
     </div>
   );
 }

@@ -10,8 +10,8 @@ export function DataGaps() {
   if (gaps.length === 0) return null;
 
   return (
-    <section className="card mt-6 border-l-4 border-l-amber p-5 no-print">
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber2">Measure these before the board</p>
+    <section className="card mt-6 bg-[#faf0d3] p-5 no-print">
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a6b14]">Measure these before the board</p>
       <p className="mt-2 text-[12.5px] leading-snug text-steel2">
         Ranked by exposure — |Δcost| × kg avoided. These are the uncertain numbers most likely to move the decision.
       </p>

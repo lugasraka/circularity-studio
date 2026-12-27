@@ -69,7 +69,7 @@ export function GlossaryTip({ term, children }: { term: string; children?: React
         >
           <strong className="block text-[11px] uppercase tracking-wider text-amber">{term}</strong>
           <span className="mt-1 block text-paper/85">{def}</span>
-          <button onClick={() => setOpen(false)} className="mt-2 text-[10px] font-semibold text-paper/60 hover:text-paper">✕ Close</button>
+          <button onClick={() => setOpen(false)} className="mt-2 text-[10px] font-semibold text-paper/75 hover:text-paper">Close</button>
         </span>,
         document.body
       )}
@@ -82,7 +82,7 @@ export function GlossaryDrawer({ open, onClose }: { open: boolean; onClose: () =
   const entries = Object.entries(GLOSSARY).filter(([k, v]) => k.toLowerCase().includes(q.toLowerCase()) || v.toLowerCase().includes(q.toLowerCase()));
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[9998] flex items-start justify-center bg-ink/60 p-4 pt-16 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-[9998] flex items-start justify-center bg-ink/60 p-4 pt-16" onClick={onClose}>
       <div className="w-full max-w-md overflow-hidden rounded-2xl bg-paper shadow-2xl max-h-[80vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-mist p-4">
           <strong className="font-display text-lg">Glossary — plain English</strong>

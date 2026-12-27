@@ -13,12 +13,16 @@ export default function BomPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <p className="kicker">Step 2 — Bill of materials</p>
-      <h1 className="h-display mt-2 text-3xl font-semibold">What is the product made of?</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
-        Component masses and <GlossaryTip term="virgin">virgin shares</GlossaryTip>. Leave virgin share blank to use the global default
-        ({Math.round(state.inputs.virginShare * 100)}% <GlossaryTip term="Factor 1">(Factor 1)</GlossaryTip>) — set it per component when you can, e.g. a 50% PCR housing.
-      </p>
+      <div className="flex items-start gap-4 border-b-2 border-ink pb-5">
+        <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>2</span>
+        <div>
+          <h1 className="h-display text-3xl font-semibold sm:text-4xl">What is the product made of?</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
+            Component masses and <GlossaryTip term="virgin">virgin shares</GlossaryTip>. Leave virgin share blank to use the global default
+            ({Math.round(state.inputs.virginShare * 100)}% <GlossaryTip term="Factor 1">(Factor 1)</GlossaryTip>) — set it per component when you can, e.g. a 50% PCR housing.
+          </p>
+        </div>
+      </div>
       {bomErrs.length>0 && <div className="mt-3 flex items-center gap-2 rounded-xl border border-cost/30 bg-costbg p-3 text-[12px] text-cost font-semibold"><AlertTriangle size={14}/> {bomErrs.map(e=>e.message).join(" · ")}</div>}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-12">

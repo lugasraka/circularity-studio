@@ -5,6 +5,7 @@ import { useStudio } from "@/lib/AppContext";
 import { buildMarkdownReport, buildExecutiveSummary, buildDecisionMemo, buildActionsCsv, downloadText, downloadBackFilledExcel } from "@/lib/exporters";
 import type { Tier } from "@/lib/types";
 import { GlossaryTip } from "@/components/Glossary";
+import { formatNumber } from "@/lib/format";
 import { validateInputs } from "@/lib/validation";
 import { isSolid } from "@/lib/readiness";
 import { DataGaps } from "@/components/DataGaps";
@@ -14,9 +15,9 @@ import { PackageBuilder } from "@/components/PackageBuilder";
 import { DecisionChart } from "@/components/DecisionChart";
 
 const TIER_META: Record<Exclude<Tier, null>, { label: string; sub: string; accent: string; chip: string }> = {
-  T1: { label: "Tier 1 — No-regret", sub: "Cost < 0 — these pay for themselves. Sign the business case; fund the rest from them.", accent: "border-l-save", chip: "chip-save" },
-  T2: { label: "Tier 2 — Strategic", sub: "Cost > 0, ≥ 10 kg each. Invest deliberately; justify with lifetime EBIT + revenue overlay.", accent: "border-l-amber", chip: "chip-amber" },
-  T3: { label: "Tier 3 — Monitor", sub: "Positive cost, narrow bars. Pilot cheaply or watch the cost curve; revisit annually.", accent: "border-l-steel4", chip: "chip-slate" },
+  T1: { label: "Tier 1 — No-regret", sub: "Cost < 0 — these pay for themselves. Sign the business case; fund the rest from them.", accent: "bg-savebg", chip: "chip-save" },
+  T2: { label: "Tier 2 — Strategic", sub: "Cost > 0, ≥ 10 kg each. Invest deliberately; justify with lifetime EBIT + revenue overlay.", accent: "bg-[#faf0d3]", chip: "chip-amber" },
+  T3: { label: "Tier 3 — Monitor", sub: "Positive cost, narrow bars. Pilot cheaply or watch the cost curve; revisit annually.", accent: "", chip: "chip-slate" },
 };
 
 export default function DecisionPage() {
@@ -35,13 +36,15 @@ export default function DecisionPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="kicker">Step 6 — Decide</p>
-          <h1 className="h-display mt-2 text-3xl font-semibold">Three tiers, ranked by return.</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
-            Ranked on the base curve (cost + <GlossaryTip term="EBIT">EBIT</GlossaryTip>). Revenue upside stays out until you add it on purpose.
-          </p>
+      <div className="no-print flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>6</span>
+          <div>
+            <h1 className="h-display text-3xl font-semibold sm:text-4xl">Three tiers, ranked by return.</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
+              Ranked on the base curve (cost + <GlossaryTip term="EBIT">EBIT</GlossaryTip>). Revenue upside stays out until you add it on purpose.
+            </p>
+          </div>
         </div>
         <div className="no-print flex flex-wrap gap-2">
           <button className="btn btn-ghost" onClick={exportMarkdown}><Download size={15} /> Markdown</button>
@@ -53,7 +56,7 @@ export default function DecisionPage() {
       </div>
 
       {/* ---------- executive one-pager (print-visible) ---------- */}
-      <section className="card mt-6 border-l-4 border-l-amber p-6 print:shadow-none">
+      <section className="card mt-6 p-6">
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-steel3">
           <Briefcase size={14} /> Board one-pager — {state.inputs.productName}
         </p>
@@ -67,7 +70,7 @@ export default function DecisionPage() {
             <p className="mt-2 text-[13px] leading-snug">{exec.tier1List}</p>
           </div>
           <div className="rounded-xl bg-[#faf0d3] p-4">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-amber2">Tier 2/3 — Invest / Monitor</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[#8a6b14]">Tier 2/3 — Invest / Monitor</p>
             <p className="mt-2 text-[13px] leading-snug">{exec.tier2List}</p>
           </div>
         </div>
@@ -92,9 +95,9 @@ export default function DecisionPage() {
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 no-print">
         {[
           [`${summary.includedKg.toFixed(0)} kg`, "virgin avoided (upper bound)"],
-          [`${summary.includedCostEur < 0 ? "−" : ""}${sym}${Math.abs(toDisplay(summary.includedCostEur)).toLocaleString()}`, "net Δcost per cohort-year"],
-          [`${sym}${Math.abs(toDisplay(summary.tier1SavingsEur)).toLocaleString()}`, `Tier 1 (n=${summary.tier1Count}) — self-funding`],
-          [`${sym}${Math.abs(toDisplay(summary.tier2CostsEur)).toLocaleString()}`, `Tier 2+3 (n=${summary.tier2Count + summary.tier3Count}) — investment`],
+          [`${summary.includedCostEur < 0 ? "−" : ""}${sym}${formatNumber(Math.abs(toDisplay(summary.includedCostEur)))}`, "net Δcost per cohort-year"],
+          [`${sym}${formatNumber(Math.abs(toDisplay(summary.tier1SavingsEur)))}`, `Tier 1 (n=${summary.tier1Count}) — self-funding`],
+          [`${sym}${formatNumber(Math.abs(toDisplay(summary.tier2CostsEur)))}`, `Tier 2+3 (n=${summary.tier2Count + summary.tier3Count}) — investment`],
         ].map(([v, d]) => (
           <div key={v as string} className="card p-4">
             <p className="kpi font-display text-2xl font-semibold text-steel">{v}</p>
@@ -121,7 +124,7 @@ export default function DecisionPage() {
           const meta = TIER_META[t];
           const tierSavings = inTier.reduce((a, l) => a + l.costEurPer1000, 0);
           return (
-            <section key={t} className={`card border-l-4 ${meta.accent} flex flex-col p-5`}>
+            <section key={t} className={`card ${meta.accent} flex flex-col p-5`}>
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-lg font-semibold">{meta.label}</h2>
                 <span className={`chip ${meta.chip}`}>{inTier.length}</span>
@@ -136,13 +139,13 @@ export default function DecisionPage() {
                         <span className="chip chip-amber ml-2 text-[9px]">Verify first</span>
                       )}
                     </span>
-                    <span className="kpi whitespace-nowrap text-[12px] text-steel2">{l.kg.toFixed(0)} kg · {l.costEurPer1000 < 0 ? "−" : ""}{sym}{Math.abs(toDisplay(l.costEurPer1000)).toLocaleString()}</span>
+                    <span className="kpi whitespace-nowrap text-[12px] text-steel2">{l.kg.toFixed(0)} kg · {l.costEurPer1000 < 0 ? "−" : ""}{sym}{formatNumber(Math.abs(toDisplay(l.costEurPer1000)))}</span>
                   </li>
                 ))}
                 {inTier.length === 0 && <li className="text-[13px] text-steel4">None — adjust screen or costs.</li>}
               </ul>
               <p className="kpi mt-4 border-t border-mist pt-3 text-sm font-semibold text-ink">
-                Σ {tierSavings < 0 ? "−" : ""}{sym}{Math.abs(toDisplay(tierSavings)).toLocaleString()} per cohort-year
+                Σ {tierSavings < 0 ? "−" : ""}{sym}{formatNumber(Math.abs(toDisplay(tierSavings)))} per cohort-year
               </p>
             </section>
           );
@@ -161,8 +164,8 @@ export default function DecisionPage() {
             ))}
           </ul>
         </div>
-        <div className="card border-l-4 border-l-amber p-5 lg:col-span-7">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-amber2"><AlertTriangle size={13} /> Before you brief the board</p>
+        <div className="card bg-[#faf0d3] p-5 lg:col-span-7">
+          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8a6b14]"><AlertTriangle size={13} /> Before you brief the board</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[12.5px] leading-snug text-steel2">
             <li>Use a package — the Σ row is an <strong>upper bound, not a plan</strong>. Programmes above quantify interactions explicitly; the framework example is “Leasing programme” = 6b + 7b + 7d + 1b.</li>
             <li>Every number above excludes revenue upside. If 6b’s subscription captures green premium, the arithmetic for 7a/7c/7d flips — model it explicitly.</li>

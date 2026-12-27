@@ -1,10 +1,46 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CircleDot, Sigma, Layers3, Route } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const metadata = {
   title: "Circularity Studio — the business case for circularity",
 };
+
+const FACTORS = [
+  {
+    n: "1",
+    name: "Materials recirculation",
+    ratio: "VM / TM",
+    drill: "0.90",
+    blurb: "How much of what you buy is virgin. Moved by recyclate, closed loop, remanufacture, take-back.",
+    levers: "Levers 1a–3b",
+  },
+  {
+    n: "2",
+    name: "Materials efficiency",
+    ratio: "TM / P",
+    drill: "1.08",
+    blurb: "How much scrap and over-spec sits between input and product. Moved by waste, valorization, redesign.",
+    levers: "Levers 4a–5c",
+  },
+  {
+    n: "3",
+    name: "Circular business models",
+    ratio: "P / US",
+    drill: "0.175",
+    blurb: "How much product you need per year of service. Moved by leasing, reuse, lifetime, over-production.",
+    levers: "Levers 6a–8a",
+  },
+];
+
+const STEPS = [
+  ["1", "Define the service", "US = one drill over its 8-year life — never “one drill”."],
+  ["2", "BOM & masses", "Component masses + virgin shares → the three factors, live."],
+  ["3", "Screen 20 levers", "Three gate questions each; excluded levers keep a recorded reason."],
+  ["4", "Quantify", "kg avoided is model-driven; Δcost € is analyst input — override freely."],
+  ["5", "Read the curve", "All levers sorted by €/kg; bars = kg avoided; savings below zero."],
+  ["6", "Decide", "Tier 1 implement · Tier 2 invest-to-improve · Tier 3 monitor."],
+] as const;
 
 export default function HomePage() {
   return (
@@ -30,8 +66,7 @@ export default function HomePage() {
         />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex min-h-[78vh] flex-col justify-center py-16">
-            <p className="kicker !text-amber">Circularity Studio</p>
-            <h1 className="h-display mt-4 max-w-3xl text-5xl font-semibold leading-[1.02] text-[#f7f5f0] sm:text-6xl">
+            <h1 className="h-display mt-4 max-w-4xl text-5xl font-semibold leading-[1.02] !text-[#f7f5f0] sm:text-6xl lg:text-7xl">
               The business case
               <br />
               for circularity.
@@ -49,7 +84,7 @@ export default function HomePage() {
                 See the worked example
               </Link>
             </div>
-            <p className="mt-8 max-w-md text-[11px] leading-relaxed text-white/55">
+            <p className="mt-8 max-w-md text-[11px] leading-relaxed text-white/70">
               Preloaded with the cordless-drill worked example (illustrative values). Change
               the numbers on any page — everything recomputes live.
             </p>
@@ -57,28 +92,35 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ---------- worked-example stats ---------- */}
-      <section className="border-b border-mist bg-steel text-paper">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px overflow-hidden px-4 sm:px-6 md:grid-cols-4">
-          {[
-            ["525 kg", "virgin material redirected per 1,000 units (upper bound)"],
-            ["38.5%", "of cohort virgin addressable across the 14 levers that apply"],
-            ["−€4,469", "net saving per cohort per year, before revenue upside"],
-            ["0.170 kg", "virgin per drill-year — the metric the whole model drives"],
-          ].map(([v, d]) => (
-            <div key={v as string} className="px-2 py-6 sm:px-6">
-              <p className="kpi font-display text-2xl font-semibold text-amber">{v}</p>
-              <p className="mt-1 text-[11.5px] leading-snug text-paper/65">{d}</p>
-            </div>
-          ))}
+      {/* ---------- worked-example figures ---------- */}
+      <section className="border-b border-ink bg-steel text-paper">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+          <div className="flex items-center gap-4 pb-6">
+            <span className="whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.18em] text-amber">
+              Cordless drill — worked example
+            </span>
+            <span className="h-px flex-1 bg-white/20" aria-hidden />
+          </div>
+          <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["525 kg", "virgin material redirected per 1,000 units (upper bound)"],
+              ["38.5%", "of cohort virgin addressable across the 14 levers that apply"],
+              ["−€4,469", "net saving per cohort per year, before revenue upside"],
+              ["0.170 kg", "virgin per drill-year — the metric the whole model drives"],
+            ].map(([v, d]) => (
+              <div key={v} className="border-t-2 border-amber pt-3">
+                <dd className="kpi font-display text-3xl font-semibold leading-none text-paper">{v}</dd>
+                <dt className="mt-2 text-[12px] leading-relaxed text-paper/75">{d}</dt>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       {/* ---------- the identity ---------- */}
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <p className="kicker">The method in one line</p>
-        <div className="mt-4 grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
             <h2 className="h-display text-3xl font-semibold sm:text-4xl">
               VM/US = (VM/TM) × (TM/P) × (P/US)
             </h2>
@@ -91,76 +133,59 @@ export default function HomePage() {
               Read the method <ArrowRight size={15} />
             </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7">
-            {[
-              {
-                icon: <CircleDot size={18} />,
-                factor: "Factor 1",
-                name: "Materials recirculation",
-                ratio: "VM / TM",
-                drill: "0.90",
-                blurb: "How much of what you buy is virgin. Moved by recyclate, closed loop, remanufacture, take-back.",
-                levers: "Levers 1a–3b",
-              },
-              {
-                icon: <Sigma size={18} />,
-                factor: "Factor 2",
-                name: "Materials efficiency",
-                ratio: "TM / P",
-                drill: "1.08",
-                blurb: "How much scrap and over-spec sits between input and product. Moved by waste, valorization, redesign.",
-                levers: "Levers 4a–5c",
-              },
-              {
-                icon: <Route size={18} />,
-                factor: "Factor 3",
-                name: "Circular business models",
-                ratio: "P / US",
-                drill: "0.175",
-                blurb: "How much product you need per year of service. Moved by leasing, reuse, lifetime, over-production.",
-                levers: "Levers 6a–8a",
-              },
-            ].map((f) => (
-              <div key={f.name} className="card flex flex-col p-5">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-steel text-amber">
-                    {f.icon}
+          <div className="lg:col-span-8">
+            <ol className="border-t-2 border-ink">
+              {FACTORS.map((f) => (
+                <li
+                  key={f.n}
+                  className="flex flex-col gap-3 border-b border-line py-5 sm:flex-row sm:items-baseline sm:gap-6"
+                >
+                  <span className="kpi w-8 shrink-0 font-display text-2xl font-semibold leading-none text-steel3">
+                    {f.n}
                   </span>
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-steel3">{f.factor}</span>
-                </div>
-                <h3 className="mt-3 font-display text-lg font-semibold leading-snug">{f.name}</h3>
-                <p className="kpi mt-2 text-sm font-semibold text-steel2">{f.ratio}</p>
-                <p className="kpi mt-0.5 text-3xl font-semibold text-ink">{f.drill}<span className="ml-1 text-xs font-normal text-steel4">drill example</span></p>
-                <p className="mt-3 flex-1 text-[12.5px] leading-relaxed text-steel2">{f.blurb}</p>
-                <p className="mt-4 border-t border-mist pt-3 text-[10.5px] font-semibold uppercase tracking-widest text-steel4">{f.levers}</p>
-              </div>
-            ))}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-display text-xl font-semibold leading-snug text-ink">{f.name}</h3>
+                    <p className="kpi mt-1 text-sm font-semibold text-steel2">{f.ratio}</p>
+                    <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-steel2">{f.blurb}</p>
+                  </div>
+                  <div className="shrink-0 sm:text-right">
+                    <p className="kpi font-display text-3xl font-semibold leading-none text-ink">
+                      {f.drill}
+                      <span className="ml-1.5 font-sans text-[10px] font-semibold uppercase tracking-widest text-steel4">
+                        drill example
+                      </span>
+                    </p>
+                    <p className="mt-2 text-[10.5px] font-semibold uppercase tracking-widest text-steel4">
+                      {f.levers}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
       {/* ---------- how it works ---------- */}
-      <section className="border-t border-mist bg-[#efece5]">
+      <section className="border-t border-line bg-[#efece5]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-          <p className="kicker">Six steps, one afternoon</p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {[
-              ["1", "Define the service", "US = one drill over its 8-year life — never “one drill”."],
-              ["2", "BOM & masses", "Component masses + virgin shares → the three factors, live."],
-              ["3", "Screen 20 levers", "Three gate questions each; excluded levers keep a recorded reason."],
-              ["4", "Quantify", "kg avoided is model-driven; Δcost € is analyst input — override freely."],
-              ["5", "Read the curve", "All levers sorted by €/kg; bars = kg avoided; savings below zero."],
-              ["6", "Decide", "Tier 1 implement · Tier 2 invest-to-improve · Tier 3 monitor."],
-            ].map(([n, t, d]) => (
-              <div key={n as string} className="card p-4">
-                <p className="kpi font-display text-2xl font-semibold text-amber2">{n}</p>
-                <p className="mt-2 text-[13px] font-semibold">{t}</p>
-                <p className="mt-1 text-[11.5px] leading-snug text-steel2">{d}</p>
-              </div>
+          <h2 className="h-display text-3xl font-semibold">Six steps, one afternoon</h2>
+          <ol className="mt-8 border-t-2 border-ink">
+            {STEPS.map(([n, t, d]) => (
+              <li
+                key={n}
+                className="grid grid-cols-[2.75rem_1fr] items-baseline gap-x-4 border-b border-line py-4 sm:grid-cols-[4rem_15rem_1fr]"
+              >
+                <span className="kpi font-display text-2xl font-semibold leading-none text-ink">{n}</span>
+                <span className="text-[15px] font-semibold text-ink">{t}</span>
+                <span className="col-start-2 mt-1 text-[13px] leading-relaxed text-steel2 sm:col-start-auto sm:mt-0">
+                  {d}
+                </span>
+              </li>
             ))}
-          </div>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Layers3 size={16} className="text-steel3" />
+          </ol>
+          <div className="mt-6 flex items-start gap-3">
+            <span className="mt-1 h-2 w-2 shrink-0 bg-amber2" aria-hidden />
             <p className="max-w-3xl text-xs leading-relaxed text-steel2">
               The base curve excludes revenue upside (green premium, share growth). You add it
               deliberately, as an overlay, when you decide. Not before.

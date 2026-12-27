@@ -19,12 +19,14 @@ export default function ActionsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="kicker">Step 7 — Act</p>
-          <h1 className="h-display mt-2 text-3xl font-semibold">From decision to delivery.</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
-            The ask, the owner, the work, and the date you revisit it. Everything here travels with the share link and exports to CSV.
-          </p>
+        <div className="flex items-start gap-4">
+          <span className="page-title-num text-5xl sm:text-6xl" aria-hidden>7</span>
+          <div>
+            <h1 className="h-display text-3xl font-semibold sm:text-4xl">From decision to delivery.</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-steel2">
+              The ask, the owner, the work, and the date you revisit it. Everything here travels with the share link and exports to CSV.
+            </p>
+          </div>
         </div>
         <div className="flex gap-2 no-print">
           <button className="btn btn-ghost" onClick={() => downloadText(`${safeName}-actions.csv`, buildActionsCsv(state), "text/csv")}>
@@ -69,7 +71,7 @@ export default function ActionsPage() {
           </div>
         </div>
         <label className="mt-4 flex items-center gap-2 text-[12.5px] text-steel2">
-          <input type="checkbox" className="h-4 w-4 accent-[#1f9d66]" checked={decision.signOff} onChange={(e) => setDecision({ signOff: e.target.checked })} />
+          <input type="checkbox" className="h-4 w-4 accent-save" checked={decision.signOff} onChange={(e) => setDecision({ signOff: e.target.checked })} />
           Signed off by sponsor
         </label>
       </section>
